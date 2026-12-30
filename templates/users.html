@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Manage Users | Service CRM{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h2 class="mb-1">Manage Users</h2>
+    <p class="text-muted mb-0">View registered accounts and manage Admin or Staff access.</p>
+  </div>
+</div>
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-striped table-hover align-middle mb-0">
+      <thead class="table-dark">
+        <tr><th>Name</th><th>Email</th><th>Current Role</th><th>Change Role</th></tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        <tr>
+          <td>{{ user.name }}{% if user.id == current_user.id %} <span class="badge bg-info text-dark">You</span>{% endif %}</td>
+          <td>{{ user.email }}</td>
+          <td><span class="badge {% if user.role == 'admin' %}bg-primary{% else %}bg-secondary{% endif %}">{{ user.role|title }}</span></td>
+          <td>
+            <form method="POST" action="{{ url_for('update_user_role', user_id=user.id) }}" class="d-flex gap-2">
+              <select name="role" class="form-select form-select-sm" aria-label="Role for {{ user.name }}">
+                <option value="staff" {% if user.role == 'staff' %}selected{% endif %}>Staff</option>
+                <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>Admin</option>
+              </select>
+              <button type="submit" class="btn btn-sm btn-primary">Save</button>
+            </form>
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center text-muted py-4">No users found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<div class="alert alert-info mt-3">New registrations are assigned the Staff role automatically. Only Admin users can open this page and change roles.</div>
+{% endblock %}

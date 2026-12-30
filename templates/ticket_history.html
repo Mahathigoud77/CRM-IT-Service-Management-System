@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Ticket History | Service CRM{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h1 class="h3 mb-1">Ticket history</h1>
+    <div class="text-muted">Ticket #{{ ticket.id }} — {{ ticket.title }}</div>
+  </div>
+  <a class="btn btn-outline-secondary" href="{{ url_for('tickets') }}">Back to tickets</a>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr><th>Date and time</th><th>Action</th><th>Changed by</th><th>Previous value</th><th>New value</th></tr>
+        </thead>
+        <tbody>
+          {% for item in history_items %}
+          <tr>
+            <td>{{ item.created_at.strftime('%d %b %Y, %I:%M %p') }}</td>
+            <td>{{ item.action }}</td>
+            <td>{{ item.changed_by.name }}</td>
+            <td>{{ item.old_value or '—' }}</td>
+            <td>{{ item.new_value or '—' }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-muted">No history has been recorded for this ticket yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Tickets | Service CRM{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h3 mb-0">Support tickets</h1>
+  <a class="btn btn-primary" href="{{ url_for('new_ticket') }}">+ New ticket</a>
+</div>
+
+{% if current_user.role == 'staff' %}
+<div class="alert alert-info">You are viewing tickets assigned to your account.</div>
+{% endif %}
+
+<form method="get" class="mb-3 d-flex gap-2">
+  <select class="form-select filter-select" name="status">
+    <option value="">All statuses</option>
+    {% for s in ['Open', 'In Progress', 'Resolved'] %}
+      <option value="{{ s }}" {% if selected_status == s %}selected{% endif %}>{{ s }}</option>
+    {% endfor %}
+  </select>
+  <button class="btn btn-outline-secondary">Filter</button>
+</form>
+
+<div class="card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>ID</th><th>Issue</th><th>Customer</th><th>Category</th>
+            <th>Priority</th><th>Status</th><th>Assigned Staff</th><th>Update</th><th>History</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in tickets %}
+          <tr>
+            <td>#{{ t.id }}</td>
+            <td><strong>{{ t.title }}</strong><div class="small text-muted">{{ t.description }}</div></td>
+            <td>{{ t.customer.name }}</td>
+            <td>{{ t.category }}</td>
+            <td>{{ t.priority }}</td>
+            <td>{{ t.status }}</td>
+            <td>
+              {% if current_user.role == 'admin' %}
+                <form method="post" action="{{ url_for('assign_ticket', ticket_id=t.id) }}" class="d-flex gap-1">
+                  <select class="form-select form-select-sm" name="staff_id">
+                    <option value="">Unassigned</option>
+                    {% for staff in staff_users %}
+                      <option value="{{ staff.id }}" {% if t.assigned_to_id == staff.id %}selected{% endif %}>{{ staff.name }}</option>
+                    {% endfor %}
+                  </select>
+                  <button class="btn btn-sm btn-outline-primary">Assign</button>
+                </form>
+              {% else %}
+                {{ t.assigned_to.name if t.assigned_to else 'Not assigned' }}
+              {% endif %}
+            </td>
+            <td>
+              <form method="post" action="{{ url_for('update_ticket', ticket_id=t.id) }}" class="d-flex gap-1">
+                <select class="form-select form-select-sm" name="status">
+                  {% for s in ['Open', 'In Progress', 'Resolved'] %}
+                    <option value="{{ s }}" {% if t.status == s %}selected{% endif %}>{{ s }}</option>
+                  {% endfor %}
+                </select>
+                <button class="btn btn-sm btn-outline-primary">Save</button>
+              </form>
+            </td>
+            <td><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('ticket_history', ticket_id=t.id) }}">View history</a></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="9" class="text-muted">No tickets found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

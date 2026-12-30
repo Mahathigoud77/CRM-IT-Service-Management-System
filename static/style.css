@@ -1,0 +1,8 @@
+body { background: #f5f7fb; color: #202938; }
+.navbar-brand { letter-spacing: .2px; }
+.card { border: 1px solid #e7ebf2; border-radius: 12px; }
+.metric-card { height: 100%; }
+.auth-card { max-width: 430px; margin-top: 5vh; }
+.form-card { max-width: 760px; }
+.filter-select { max-width: 220px; }
+.table th { color: #657184; font-size: .85rem; font-weight: 600; }
